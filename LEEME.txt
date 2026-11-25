@@ -1,0 +1,59 @@
+# SONRISA CONTROL — proyecto web
+
+## Qué incluye
+- Interfaz adaptable a computadora, iPad y teléfono.
+- Selección de cámara USB o cámara integrada.
+- Detección de rostro y análisis de sonrisa en tiempo real mediante MediaPipe Face Landmarker.
+- Regla de seguridad: sonrisa sobre el umbral durante 1.5 segundos, rearme al volver a neutral y pausa de 5 segundos.
+- Secuencia visual de tres luces e historial de eventos.
+- El video se procesa en el navegador y no se guarda ni se envía a un servidor.
+
+## Importante: las luces físicas
+Esta versión ejecuta una **simulación visual** de las luces dentro de la página. Para encender focos/LED físicos se necesita una etapa electrónica de control (por ejemplo, ESP32 o un PLC) y un circuito de potencia seguro. No conectes focos directamente a los puertos USB ni a los pines del iPad/computadora. Cuando se defina el controlador y el tipo de luces, se puede integrar la salida real.
+
+## Cómo abrirla correctamente
+La cámara del navegador normalmente requiere un contexto seguro: `https://` o `http://localhost`. No basta con abrir `index.html` como archivo (`file://`).
+
+### En una computadora
+1. Descomprime el ZIP.
+2. Instala Python 3 si no está instalado.
+3. Abre una terminal dentro de la carpeta `sonrisa_control`.
+4. Ejecuta: `python -m http.server 8000`
+5. Abre `http://localhost:8000` en Chrome o Edge.
+6. Conecta la webcam USB. Da permiso de cámara y elige la webcam en el selector.
+
+### En iPad
+- La página debe abrirse desde una dirección HTTPS. Safari debe tener permiso para usar la cámara.
+- Para usar la webcam SYNCQOG por USB-C, conecta el cable USB a un adaptador/hub USB-C compatible con datos y alimentación suficiente. La detección de cámara externa depende de iPadOS, del navegador y de que el iPad reconozca ese modelo UVC. Si no aparece en el selector, prueba la cámara integrada o usa una computadora.
+- No abras el HTML directamente desde Archivos esperando que la cámara funcione; usa una dirección HTTPS.
+
+## Privacidad
+La página no incluye cuentas, contraseñas ni almacenamiento de video. El análisis ocurre en el dispositivo. **Esto no equivale a un sitio publicado con acceso restringido**: si se sube a un hosting público, cualquiera que conozca la dirección podría abrir la interfaz. Para una página realmente privada en internet se necesita configurar autenticación en el servicio de alojamiento.
+
+## Requisitos
+- Conexión a internet la primera vez para cargar MediaPipe, el modelo y las fuentes.
+- Navegador actualizado con soporte para cámara y módulos JavaScript.
+- Permisos de cámara concedidos.
+- Luz ambiental suficiente y rostro de frente para mejorar la detección.
+
+## Tecnologías
+HTML, CSS, JavaScript y MediaPipe Tasks Vision (Face Landmarker).
+Documentación: https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker
+
+
+## Control físico con ESP32 (borrador de integración)
+Se agregó el archivo `ESP32_Sonrisa_Control.ino` y un campo WebSocket en la interfaz.
+
+1. Instala Arduino IDE y la librería `WebSocketsServer` (Links2004).
+2. Carga el sketch en el ESP32.
+3. El ESP32 crea una red Wi-Fi `SonrisaControl` (contraseña de ejemplo `sonrisa123`; cambia esta contraseña).
+4. Conecta la computadora a esa red y abre la interfaz desde `http://localhost:8000` (mantén el servidor local de la computadora funcionando; este método evita el problema de cámara en páginas HTTP por IP).
+5. En el campo ESP32 usa `ws://192.168.4.1:81` y pulsa Conectar.
+6. Una sonrisa validada manda `START` al ESP32, que ejecuta GPIO 25, 26 y 27 secuencialmente.
+
+Nota: esta configuración es un ejemplo de prototipo; el Wi-Fi SoftAP no proporciona internet. En iPad el navegador puede tener restricciones de cámara y WebSocket al combinar HTTPS con WS sin cifrar. En ese caso, probar con computadora/localhost es la opción más sencilla. Para focos reales, usa drivers/relés adecuados y montaje eléctrico seguro; no conectes cargas de red directamente al ESP32.
+
+
+## Datos del proyecto escolar
+Elaborado por: Santiago Velázquez Carrillo
+Institución: CECyTEM 02 Peribán

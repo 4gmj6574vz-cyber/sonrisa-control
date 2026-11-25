@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090d18">
+  <title>SONRISA CONTROL | Sistema sin contacto</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient a1"></div><div class="ambient a2"></div>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">SC</span><span>SONRISA <b>CONTROL</b><small>SISTEMA INTELIGENTE SIN CONTACTO</small></span></a>
+    <div class="top-right"><span class="privacy"><i></i> PROCESAMIENTO LOCAL</span><span class="clock" id="clock">--:--:--</span></div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <div class="eyebrow"><span class="pulse"></span> PROYECTO ESCOLAR · INTERFAZ DE CONTROL</div>
+        <h1>Una sonrisa.<br><em>Una acción.</em></h1>
+        <p class="intro">Controla una secuencia de iluminación mediante reconocimiento de expresiones faciales, sin tocar botones físicos.</p>
+        <div class="project-author"><span>ELABORADO POR</span><strong>Santiago Velázquez Carrillo</strong><i></i><span>INSTITUCIÓN</span><strong>CECyTEM 02 Peribán</strong></div>
+      </div>
+      <div class="hero-state"><span class="state-dot" id="stateDot"></span><div><small>ESTADO DEL SISTEMA</small><strong id="systemState">EN ESPERA</strong></div></div>
+    </section>
+
+    <section class="dashboard">
+      <article class="panel camera-panel">
+        <div class="panel-head"><div><span class="kicker">01 / VISIÓN ARTIFICIAL</span><h2>Cámara en vivo</h2></div><span class="tag" id="cameraTag">SIN CONECTAR</span></div>
+        <div class="video-wrap">
+          <video id="video" autoplay playsinline muted></video>
+          <div class="video-placeholder" id="placeholder"><div class="camera-icon">◉</div><strong>Vista de cámara</strong><span>Conecta tu webcam y presiona “Iniciar cámara”.</span></div>
+          <div class="scanline"></div><div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
+          <div class="face-status" id="faceStatus"><span></span> ESPERANDO ROSTRO</div>
+        </div>
+        <div class="camera-controls">
+          <label class="select-label">DISPOSITIVO DE VIDEO
+            <select id="cameraSelect"><option value="">Cámara predeterminada</option></select>
+          </label>
+          <div class="btn-row"><button class="btn primary" id="startBtn">▶ Iniciar cámara</button><button class="btn secondary" id="stopBtn" disabled>Detener</button></div>
+        </div>
+        <p class="microcopy" id="cameraMessage">Permite el acceso a la cámara cuando el navegador lo solicite.</p>
+      </article>
+
+      <article class="panel analysis-panel">
+        <div class="panel-head"><div><span class="kicker">02 / ANÁLISIS FACIAL</span><h2>Lectura de expresión</h2></div><span class="tag tag-blue" id="aiTag">MODELO INACTIVO</span></div>
+        <div class="smile-meter">
+          <div class="meter-top"><span>INTENSIDAD DE SONRISA</span><strong id="smilePercent">0%</strong></div>
+          <div class="meter-track"><div class="meter-fill" id="meterFill"></div><div class="threshold" title="Umbral de activación"></div></div>
+          <div class="meter-labels"><span>Neutral</span><span>Umbral 55%</span><span>Sonrisa</span></div>
+        </div>
+        <div class="readings">
+          <div class="reading"><span class="read-icon">◎</span><div><small>ROSTRO</small><strong id="faceValue">No detectado</strong></div><b class="reading-led" id="faceLed"></b></div>
+          <div class="reading"><span class="read-icon">☺</span><div><small>EXPRESIÓN</small><strong id="expressionValue">Sin lectura</strong></div><b class="reading-led" id="smileLed"></b></div>
+          <div class="reading"><span class="read-icon">⏱</span><div><small>TIEMPO DE VALIDACIÓN</small><strong id="timerValue">0.0 s / 1.5 s</strong></div><b class="reading-led"></b></div>
+        </div>
+        <div class="safety-box"><span class="shield">⬡</span><div><strong>CONDICIÓN DE SEGURIDAD ACTIVA</strong><p>La sonrisa debe mantenerse 1.5 segundos. Después se exige volver a una expresión neutral antes de permitir otra activación.</p></div></div>
+      </article>
+    </section>
+
+    <section class="lower-grid">
+      <article class="panel lights-panel">
+        <div class="panel-head"><div><span class="kicker">03 / SALIDA DEL SISTEMA</span><h2>Secuencia de iluminación</h2></div><span class="tag" id="lightTag">APAGADAS</span></div>
+        <div class="light-stage">
+          <div class="lamp" id="lamp1"><div class="bulb"></div><span>LUZ 01</span><small>ROJA</small></div>
+          <div class="sequence-arrow">→</div>
+          <div class="lamp" id="lamp2"><div class="bulb"></div><span>LUZ 02</span><small>AZUL</small></div>
+          <div class="sequence-arrow">→</div>
+          <div class="lamp" id="lamp3"><div class="bulb"></div><span>LUZ 03</span><small>VERDE</small></div>
+        </div>
+        <div class="sequence-status"><span class="mini-pulse"></span><span id="sequenceText">La secuencia está esperando una sonrisa válida.</span></div>
+        <p class="microcopy warning">Demostración visual: las luces de esta página son indicadores en pantalla. Para encender focos físicos se requiere conectar un controlador electrónico compatible.</p>
+      </article>
+      <article class="panel log-panel">
+        <div class="panel-head"><div><span class="kicker">04 / REGISTRO</span><h2>Actividad reciente</h2></div><button class="text-btn" id="clearLog">Limpiar</button></div>
+        <div class="log-list" id="logList"><div class="empty-log">Aún no hay activaciones registradas.</div></div>
+      </article>
+    </section>
+
+    <section class="hardware-note panel">
+      <img src="assets/webcam_referencia.jpeg" alt="Cámara web SYNCQOG mostrada como referencia del proyecto">
+      <div><span class="kicker">EQUIPO DE ENTRADA</span><h2>Webcam USB SYNCQOG 2K</h2><p>Conecta la cámara por USB y selecciónala en “Dispositivo de video”. Si el navegador no la muestra, revisa el adaptador, los permisos y la compatibilidad del equipo.</p></div>
+      <span class="tag">USB · 1080P/2K SEGÚN DISPOSITIVO</span>
+    </section>
+
+    <article class="panel esp-panel">
+      <div class="panel-head"><div><span class="kicker">05 / CONTROL FÍSICO</span><h2>Conexión ESP32</h2></div><span class="tag" id="espTag">DESCONECTADO</span></div>
+      <p class="microcopy">Conecta el ESP32 a la misma red y escribe su dirección WebSocket.</p>
+      <div class="esp-connect"><input id="espUrl" value="ws://192.168.4.1:81" aria-label="Dirección WebSocket del ESP32"><button class="btn primary" id="espConnect">Conectar ESP32</button></div>
+      <p class="microcopy" id="espMessage">La secuencia de luces en pantalla funciona incluso sin ESP32 conectado.</p>
+    </article>
+    <section class="bottom-strip">
+      <div><span class="bottom-icon">⌁</span><div><strong>Privacidad</strong><small>El video se analiza en este dispositivo. No se graba ni se envía a una cuenta.</small></div></div>
+      <div><span class="bottom-icon">⌘</span><div><strong>Compatibilidad</strong><small>Webcam USB UVC + navegador compatible + conexión segura HTTPS o localhost.</small></div></div>
+      <div><span class="bottom-icon">⚡</span><div><strong>Control seguro</strong><small>Validación temporal, rearmado neutral y pausa entre activaciones.</small></div></div>
+    </section>
+    <footer>SONRISA CONTROL <span>·</span> SANTIAGO VELÁZQUEZ CARRILLO <span>·</span> CECyTEM 02 PERIBÁN <span>·</span> PROTOTIPO ACADÉMICO</footer>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
