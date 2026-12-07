@@ -33,7 +33,7 @@ let sequenceCancelled = false;
 
 const THRESHOLD = 0.55;
 
-const HOLD_MS = 1500;
+const HOLD_MS = 2000;
 
 const COOLDOWN_MS = 5000;
 
@@ -153,13 +153,13 @@ async function sequence() {
     {
       id: "lamp2",
       command: "BLUE",
-      time: 2000
+      time: 1000
     },
 
     {
       id: "lamp3",
       command: "GREEN",
-      time: 2000
+      time: 1000
     }
 
   ];
