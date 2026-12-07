@@ -53,13 +53,11 @@ function setState(text, active = false) {
 
 function log(message) {
   const list = $("logList");
-
   const empty = list.querySelector(".empty-log");
 
   if (empty) empty.remove();
 
   const item = document.createElement("div");
-
   item.className = "log-entry";
 
   const now = new Date();
@@ -80,21 +78,16 @@ function log(message) {
 // ---------------------------------
 
 function sendESP(command) {
-
   if (
     espSocket &&
     espSocket.readyState === WebSocket.OPEN
   ) {
-
     espSocket.send(command);
-
     console.log("Orden enviada al ESP32:", command);
-
     return true;
   }
 
   console.warn("ESP32 no conectado. Orden:", command);
-
   return false;
 }
 
@@ -103,11 +96,8 @@ function sendESP(command) {
 // ---------------------------------
 
 function clearLights() {
-
   ["lamp1", "lamp2", "lamp3"].forEach(id => {
-
     $(id).classList.remove("active");
-
   });
 
   $("lightTag").textContent = "APAGADAS";
@@ -118,9 +108,7 @@ function clearLights() {
 // ---------------------------------
 
 function sleep(ms) {
-
   return new Promise(resolve => setTimeout(resolve, ms));
-
 }
 
 // ---------------------------------
@@ -128,11 +116,9 @@ function sleep(ms) {
 // ---------------------------------
 
 async function sequence() {
-
   if (sequenceRunning) return;
 
   sequenceRunning = true;
-
   sequenceCancelled = false;
 
   clearLights();
@@ -143,56 +129,44 @@ async function sequence() {
     "Sonrisa validada: ejecutando secuencia.";
 
   const steps = [
-
     {
       id: "lamp1",
       command: "RED",
       time: 2000
     },
-
     {
       id: "lamp2",
       command: "BLUE",
       time: 1000
     },
-
     {
       id: "lamp3",
       command: "GREEN",
       time: 1000
     }
-
   ];
 
   try {
-
     for (const step of steps) {
-
       if (sequenceCancelled) break;
 
-      // Apagar luz anterior
       clearLights();
 
-      // Encender luz de la pagina
       $(step.id).classList.add("active");
 
       $("lightTag").textContent = step.command;
 
-      // Enviar orden al ESP32
       sendESP(step.command);
 
-      // Mantener encendida 500 milisegundos
+      // Mantener encendido el LED durante el tiempo configurado
       await sleep(step.time);
-
     }
 
-    // Apagar todas las luces
     clearLights();
 
     sendESP("OFF");
 
     if (sequenceCancelled) {
-
       $("lightTag").textContent = "CANCELADA";
 
       $("sequenceText").textContent =
@@ -210,14 +184,9 @@ async function sequence() {
 
     cooldownUntil = performance.now() + COOLDOWN_MS;
 
-  }
-
-  finally {
-
+  } finally {
     sequenceRunning = false;
-
   }
-
 }
 
 // ---------------------------------
@@ -225,7 +194,6 @@ async function sequence() {
 // ---------------------------------
 
 async function loadModel() {
-
   $("cameraMessage").textContent =
     "Cargando modelo de reconocimiento facial...";
 
@@ -236,33 +204,23 @@ async function loadModel() {
   landmarker = await FaceLandmarker.createFromOptions(
     vision,
     {
-
       baseOptions: {
-
         modelAssetPath:
           "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
 
         delegate: "GPU"
-
       },
 
       runningMode: "VIDEO",
-
       numFaces: 1,
-
       outputFaceBlendshapes: true,
-
       minFaceDetectionConfidence: 0.55,
-
       minFacePresenceConfidence: 0.55,
-
       minTrackingConfidence: 0.55
-
     }
   );
 
   $("aiTag").textContent = "MODELO LISTO";
-
 }
 
 // ---------------------------------
@@ -270,7 +228,6 @@ async function loadModel() {
 // ---------------------------------
 
 async function refreshCameras() {
-
   const devices =
     await navigator.mediaDevices.enumerateDevices();
 
@@ -279,31 +236,23 @@ async function refreshCameras() {
   );
 
   const select = $("cameraSelect");
-
   const current = select.value;
 
   select.innerHTML =
     '<option value="">Cámara predeterminada</option>';
 
   cams.forEach((cam, i) => {
-
     const opt = document.createElement("option");
 
     opt.value = cam.deviceId;
-
-    opt.textContent =
-      cam.label || `Cámara ${i + 1}`;
+    opt.textContent = cam.label || `Cámara ${i + 1}`;
 
     select.append(opt);
-
   });
 
   if (current && cams.some(c => c.deviceId === current)) {
-
     select.value = current;
-
   }
-
 }
 
 // ---------------------------------
@@ -311,29 +260,22 @@ async function refreshCameras() {
 // ---------------------------------
 
 async function startCamera() {
-
   try {
-
     if (!navigator.mediaDevices?.getUserMedia) {
-
       throw new Error(
         "El navegador no permite acceder a la cámara. Abre la página mediante HTTPS."
       );
-
     }
 
     $("startBtn").disabled = true;
 
     if (!landmarker) {
-
       await loadModel();
-
     }
 
     const deviceId = $("cameraSelect").value;
 
     stream = await navigator.mediaDevices.getUserMedia({
-
       audio: false,
 
       video: deviceId
@@ -346,7 +288,6 @@ async function startCamera() {
             width: { ideal: 1280 },
             height: { ideal: 720 }
           }
-
     });
 
     video.srcObject = stream;
@@ -379,7 +320,6 @@ async function startCamera() {
     loop();
 
   } catch (err) {
-
     $("cameraMessage").textContent =
       err.message || "No se pudo iniciar la cámara.";
 
@@ -388,9 +328,7 @@ async function startCamera() {
     setState("REVISAR CÁMARA");
 
     $("startBtn").disabled = false;
-
   }
-
 }
 
 // ---------------------------------
@@ -398,7 +336,6 @@ async function startCamera() {
 // ---------------------------------
 
 function stopCamera() {
-
   running = false;
 
   sequenceCancelled = true;
@@ -408,9 +345,7 @@ function stopCamera() {
   sendESP("OFF");
 
   if (stream) {
-
     stream.getTracks().forEach(t => t.stop());
-
   }
 
   stream = null;
@@ -445,7 +380,7 @@ function stopCamera() {
 
   $("smileLed").classList.remove("on");
 
-  $("timerValue").textContent = "0.0 s / 1.5 s";
+  $("timerValue").textContent = "0.0 s / 2.0 s";
 
   clearLights();
 
@@ -466,7 +401,6 @@ function stopCamera() {
 
   $("cameraMessage").textContent =
     "Cámara detenida. El video no se guarda.";
-
 }
 
 // ---------------------------------
@@ -474,18 +408,15 @@ function stopCamera() {
 // ---------------------------------
 
 function loop() {
-
   if (!running || !landmarker) return;
 
   if (
     video.readyState >= 2 &&
     video.currentTime !== lastVideoTime
   ) {
-
     lastVideoTime = video.currentTime;
 
     try {
-
       const result = landmarker.detectForVideo(
         video,
         performance.now()
@@ -495,13 +426,11 @@ function loop() {
         result.faceBlendshapes?.[0]?.categories;
 
       if (!cats) {
-
         noFace();
 
         raf = requestAnimationFrame(loop);
 
         return;
-
       }
 
       const smileLeft =
@@ -516,15 +445,11 @@ function loop() {
       updateFace(avgSmile);
 
     } catch (e) {
-
       console.error(e);
-
     }
-
   }
 
   raf = requestAnimationFrame(loop);
-
 }
 
 // ---------------------------------
@@ -532,7 +457,6 @@ function loop() {
 // ---------------------------------
 
 function noFace() {
-
   smileSince = null;
 
   neutralSince = null;
@@ -554,8 +478,7 @@ function noFace() {
 
   $("meterFill").style.width = "0%";
 
-  $("timerValue").textContent = "0.0 s / 1.5 s";
-
+  $("timerValue").textContent = "0.0 s / 2.0 s";
 }
 
 // ---------------------------------
@@ -563,7 +486,6 @@ function noFace() {
 // ---------------------------------
 
 function updateFace(score) {
-
   const now = performance.now();
 
   const pct = Math.round(score * 100);
@@ -590,19 +512,16 @@ function updateFace(score) {
   $("smileLed").classList.toggle("on", smiling);
 
   if (smiling) {
-
     neutralSince = null;
 
     if (smileSince === null) {
-
       smileSince = now;
-
     }
 
     const elapsed = now - smileSince;
 
     $("timerValue").textContent =
-      `${Math.min(1.5, elapsed / 1000).toFixed(1)} s / 1.5 s`;
+      `${Math.min(2.0, elapsed / 1000).toFixed(1)} s / 2.0 s`;
 
     if (
       armed &&
@@ -610,7 +529,6 @@ function updateFace(score) {
       elapsed >= HOLD_MS &&
       now >= cooldownUntil
     ) {
-
       armed = false;
 
       smileSince = null;
@@ -618,28 +536,21 @@ function updateFace(score) {
       sequence();
 
       setState("ACTIVACIÓN", true);
-
     }
 
     if (!armed && now < cooldownUntil) {
-
       $("sequenceText").textContent =
         "Pausa de seguridad activa.";
-
     }
 
   } else {
-
     smileSince = null;
 
-    $("timerValue").textContent = "0.0 s / 1.5 s";
+    $("timerValue").textContent = "0.0 s / 2.0 s";
 
     if (!armed) {
-
       if (neutralSince === null) {
-
         neutralSince = now;
-
       }
 
       if (
@@ -647,20 +558,15 @@ function updateFace(score) {
         now >= cooldownUntil &&
         !sequenceRunning
       ) {
-
         armed = true;
 
         $("sequenceText").textContent =
           "Sistema rearmado. Ya puede reconocer otra sonrisa.";
 
         setState("MONITOREANDO", true);
-
       }
-
     }
-
   }
-
 }
 
 // ---------------------------------
@@ -668,24 +574,18 @@ function updateFace(score) {
 // ---------------------------------
 
 function connectESP() {
-
   const url = $("espUrl").value.trim();
 
   try {
-
     if (!url) {
-
       $("espMessage").textContent =
         "Escribe la dirección WebSocket del ESP32.";
 
       return;
-
     }
 
     if (espSocket) {
-
       espSocket.close();
-
     }
 
     $("espMessage").textContent =
@@ -694,7 +594,6 @@ function connectESP() {
     espSocket = new WebSocket(url);
 
     espSocket.onopen = () => {
-
       $("espTag").textContent = "CONECTADO";
 
       $("espTag").classList.add("tag-blue");
@@ -703,11 +602,9 @@ function connectESP() {
         "Conexión establecida. ESP32 listo.";
 
       log("ESP32 conectado");
-
     };
 
     espSocket.onclose = () => {
-
       $("espTag").textContent = "DESCONECTADO";
 
       $("espTag").classList.remove("tag-blue");
@@ -716,34 +613,24 @@ function connectESP() {
         "Conexión cerrada. Revisa Wi-Fi y servidor.";
 
       clearLights();
-
     };
 
     espSocket.onerror = () => {
-
       $("espMessage").textContent =
         "Error de conexión. Revisa la dirección y la red.";
-
     };
 
     espSocket.onmessage = (ev) => {
-
       if (ev.data === "READY") {
-
         $("espMessage").textContent =
           "ESP32 listo para recibir órdenes.";
-
       }
-
     };
 
   } catch (e) {
-
     $("espMessage").textContent =
       "Dirección WebSocket inválida.";
-
   }
-
 }
 
 // ---------------------------------
@@ -763,25 +650,19 @@ $("stopBtn").addEventListener(
 $("cameraSelect").addEventListener(
   "change",
   async () => {
-
     if (running) {
-
       stopCamera();
 
       await startCamera();
-
     }
-
   }
 );
 
 $("clearLog").addEventListener(
   "click",
   () => {
-
     $("logList").innerHTML =
       '<div class="empty-log">Aún no hay activaciones registradas.</div>';
-
   }
 );
 
@@ -797,10 +678,8 @@ $("espConnect").addEventListener(
 $("stopBtn").disabled = true;
 
 setInterval(() => {
-
   $("clock").textContent =
     new Date().toLocaleTimeString("es-MX");
-
 }, 1000);
 
 // ---------------------------------
@@ -808,7 +687,5 @@ setInterval(() => {
 // ---------------------------------
 
 if (navigator.mediaDevices?.enumerateDevices) {
-
   refreshCameras().catch(() => {});
-
 }
