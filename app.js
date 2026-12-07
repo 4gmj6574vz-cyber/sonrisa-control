@@ -147,19 +147,19 @@ async function sequence() {
     {
       id: "lamp1",
       command: "RED",
-      time: 500
+      time: 2000
     },
 
     {
       id: "lamp2",
       command: "BLUE",
-      time: 500
+      time: 2000
     },
 
     {
       id: "lamp3",
       command: "GREEN",
-      time: 500
+      time: 2000
     }
 
   ];
